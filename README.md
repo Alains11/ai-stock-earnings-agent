@@ -34,3 +34,11 @@ Schedule the command with cron, GitHub Actions, or another job scheduler on the
 first day of each month. Finnhub is the source for actual and consensus
 earnings values; missing API data is reported as an empty digest rather than
 fabricated.
+
+## Development
+
+```sh
+pip install pytest
+python -m pytest tests/ -q
+pre-commit install  # optional: run hooks on commit
+```
