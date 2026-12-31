@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Dict, List, Optional
 
 try:
     from .sector_analytics import notable_misses, top_outperformers

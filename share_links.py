@@ -16,8 +16,9 @@ import hmac
 import json
 import os
 from dataclasses import dataclass
-from datetime import datetime, timedelta, UTC
+from datetime import datetime, timedelta, timezone, UTC
 from pathlib import Path
+from typing import Optional, Union
 
 DEFAULT_TTL_HOURS = 48
 SECRET_ENV_VAR = "DIGEST_SHARE_SECRET"

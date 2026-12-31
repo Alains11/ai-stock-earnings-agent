@@ -3,7 +3,7 @@ from __future__ import annotations
 import calendar
 from datetime import date, datetime, timedelta
 from pathlib import Path
-from typing import Any
+from typing import Any, Dict, List, Optional, Tuple
 
 try:
     from .digest_generator import build_markdown_digest

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import math
-from typing import Any
+from typing import Any, Dict, List, Optional
 
 import duckdb
 import pandas as pd
