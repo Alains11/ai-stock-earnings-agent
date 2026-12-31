@@ -2,15 +2,18 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from datetime import datetime
 from pathlib import Path
 
 try:
     from .monthly_digest import run_monthly_digest
     from .share_links import create_share_link, resolve_shared_digest
+    from .traces import emit_action_trace
 except ImportError:
     from monthly_digest import run_monthly_digest
     from share_links import create_share_link, resolve_shared_digest
+    from traces import emit_action_trace
 
 
 def parse_args() -> argparse.Namespace:
@@ -41,13 +44,35 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         help="Path to a Fortune 500 CSV (ticker,company,sector)",
     )
+    parser.add_argument("--model", help="Model name override (sets MODEL_NAME; registry selection still applies)")
+    parser.add_argument("--registry-url", help="Loop registry base URL (sets LOOP_REGISTRY_URL)")
+    parser.add_argument("--registry-file", help="Loop registry JSON file (sets LOOP_REGISTRY_FILE)")
+    parser.add_argument("--trace-path", help="JSONL trace file (sets LOOP_TRACE_PATH; default traces.jsonl)")
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_args()
+    if args.model:
+        os.environ["MODEL_NAME"] = args.model
+    if args.registry_url:
+        os.environ["LOOP_REGISTRY_URL"] = args.registry_url
+    if args.registry_file:
+        os.environ["LOOP_REGISTRY_FILE"] = args.registry_file
+    if args.trace_path:
+        os.environ["LOOP_TRACE_PATH"] = args.trace_path
     if args.verify_share_token:
-        print(resolve_shared_digest(args.verify_share_token, args.reports_dir))
+        try:
+            resolved = resolve_shared_digest(args.verify_share_token, args.reports_dir)
+        except Exception as exc:
+            emit_action_trace(
+                "share_link.resolve_failed",
+                {"error": type(exc).__name__},
+                severity="warning",
+            )
+            raise
+        emit_action_trace("share_link.resolved", {"digest": resolved.name})
+        print(resolved)
         return
     output_path = Path(args.output)
     if args.share_link:
@@ -61,6 +86,16 @@ def main() -> None:
             unlock_at=unlock_at,
             ttl_hours=args.share_ttl_hours,
             base_url=args.base_url,
+        )
+        # Never trace the token itself, only the digest name and window.
+        emit_action_trace(
+            "share_link.created",
+            {
+                "digest": link.digest,
+                "unlock_at": link.unlock_at.isoformat() if link.unlock_at else None,
+                "expires_at": link.expires_at.isoformat(),
+                "ttl_hours": args.share_ttl_hours,
+            },
         )
         print(link.url or link.token)
         print(f"Unlocks: {link.unlock_at or 'now'}  Expires: {link.expires_at.isoformat()}")
@@ -83,6 +118,15 @@ def main() -> None:
             payload = json.load(fh)
         report = run_workflow(payload)
     output_path.write_text(report, encoding="utf-8")
+    emit_action_trace(
+        "digest.generated",
+        {
+            "output": output_path.name,
+            "monthly": bool(args.monthly),
+            "month": args.month,
+            "bytes": len(report.encode("utf-8")),
+        },
+    )
 
     print(f"Report written to {output_path}")
 
