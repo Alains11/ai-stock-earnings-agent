@@ -57,3 +57,22 @@ python app.py --output unused --verify-share-token <token> --reports-dir reports
 
 Tokens are HMAC-SHA256 signed (stdlib only, see `share_links.py`); locked or
 expired links are rejected, and only the digest file name is carried.
+
+## Loop traces and registry-driven model selection
+
+This repo is the **operate** pillar of the Loop suite. Digest and
+share-link actions append JSONL trace events (fields exactly
+`trace_id`, `repo`, `pillar`, `event`, `severity`, `payload`,
+`timestamp`; see `traces.py`) to `$LOOP_TRACE_PATH` or `traces.jsonl`.
+Events: `digest.generated`, `share_link.created` (never the token),
+`share_link.resolved`, `share_link.resolve_failed`. Tracing never
+breaks the main flow. `--trace-path` sets the file from the CLI.
+
+The narrative model is selected from a registry when configured:
+`LOOP_REGISTRY_URL` (`GET {url}/api/registry/active`) or
+`LOOP_REGISTRY_FILE` (JSON; wins if both are set; `--registry-url` /
+`--registry-file` set them from the CLI). Only gate-passed/promoted
+entries are eligible; flexible record shapes are documented in
+`model_registry.py`. With no registry, no eligible entry, or any
+fetch/parse failure, selection falls back to the current default
+(`MODEL_NAME`, else `llama3.2-16k:latest`).
