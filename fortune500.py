@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import csv
 from pathlib import Path
-from typing import Any
+from typing import Any, Dict, List, Optional
 
 DEFAULT_PATH = Path(__file__).resolve().parent / "data" / "fortune500.csv"
 
