@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import logging
-from typing import Optional
 
 import requests
 
@@ -13,7 +12,7 @@ except ImportError:
 logger = logging.getLogger(__name__)
 
 
-def generate_narrative(prompt: str, timeout: int = 60) -> Optional[str]:
+def generate_narrative(prompt: str, timeout: int = 60) -> str | None:
     """Ask the configured local Ollama model for a short narrative paragraph.
 
     Returns None (never raises) if Ollama is unreachable, misconfigured, or

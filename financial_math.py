@@ -1,19 +1,19 @@
 from __future__ import annotations
 
 import math
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 import duckdb
 import pandas as pd
 
 
-def pct_change(current: float, previous: float) -> Optional[float]:
+def pct_change(current: float, previous: float) -> float | None:
     if previous in (None, 0) or current is None:
         return None
     return ((current - previous) / abs(previous)) * 100.0
 
 
-def _safe_float(value: Any) -> Optional[float]:
+def _safe_float(value: Any) -> float | None:
     if value is None:
         return None
     try:
@@ -23,7 +23,7 @@ def _safe_float(value: Any) -> Optional[float]:
     return None if math.isnan(result) else result
 
 
-def validate_metrics(metrics: Dict[str, Any]) -> Dict[str, Any]:
+def validate_metrics(metrics: dict[str, Any]) -> dict[str, Any]:
     revenue = metrics["revenue"]
     net_income = metrics["net_income"]
     eps = metrics["eps"]
@@ -60,11 +60,11 @@ def validate_metrics(metrics: Dict[str, Any]) -> Dict[str, Any]:
     return verified
 
 
-def _fmt_pct(value: Optional[float]) -> str:
+def _fmt_pct(value: float | None) -> str:
     return "N/A" if value is None else f"{value:.2f}%"
 
 
-def build_verification_log(facts: Dict[str, Any], source_url: str) -> List[Dict[str, Any]]:
+def build_verification_log(facts: dict[str, Any], source_url: str) -> list[dict[str, Any]]:
     audit_rows = [
         {
             "fact": "Revenue QoQ growth",

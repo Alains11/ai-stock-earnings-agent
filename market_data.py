@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, Dict
+from typing import Any
 
 import requests
 
@@ -10,7 +10,7 @@ except ImportError:
     from config import get_market_data_config
 
 
-def fetch_realtime_quote(ticker: str) -> Dict[str, Any]:
+def fetch_realtime_quote(ticker: str) -> dict[str, Any]:
     """Fetch a real-time (or best-available) quote for the given ticker.
 
     Uses Finnhub if FINNHUB_API_KEY is set (true real-time for US equities
@@ -27,7 +27,7 @@ def fetch_realtime_quote(ticker: str) -> Dict[str, Any]:
     return _fetch_yfinance_quote(ticker)
 
 
-def _fetch_finnhub_quote(ticker: str, api_key: str) -> Dict[str, Any]:
+def _fetch_finnhub_quote(ticker: str, api_key: str) -> dict[str, Any]:
     response = requests.get(
         "https://finnhub.io/api/v1/quote",
         params={"symbol": ticker.upper(), "token": api_key},
@@ -50,7 +50,7 @@ def _fetch_finnhub_quote(ticker: str, api_key: str) -> Dict[str, Any]:
     }
 
 
-def _fetch_yfinance_quote(ticker: str) -> Dict[str, Any]:
+def _fetch_yfinance_quote(ticker: str) -> dict[str, Any]:
     import yfinance as yf
 
     stock = yf.Ticker(ticker.upper())

@@ -1,7 +1,7 @@
 """Unit tests for expiring share links and scheduled unlock."""
 
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, UTC
 from pathlib import Path
 
 import pytest
@@ -15,7 +15,7 @@ from share_links import (
     verify_share_token,
 )
 
-NOW = datetime(2027, 1, 1, 12, 0, tzinfo=timezone.utc)
+NOW = datetime(2027, 1, 1, 12, 0, tzinfo=UTC)
 SECRET = "test-secret"
 
 

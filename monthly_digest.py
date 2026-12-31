@@ -3,7 +3,7 @@ from __future__ import annotations
 import calendar
 from datetime import date, datetime, timedelta
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 try:
     from .digest_generator import build_markdown_digest
@@ -19,7 +19,7 @@ except ImportError:
     from sector_analytics import build_digest_records, compute_beat_rates, sector_breakdown
 
 
-def _month_range(month: Optional[str] = None) -> Tuple[date, date]:
+def _month_range(month: str | None = None) -> tuple[date, date]:
     """Return the inclusive UTC date range for a YYYY-MM month."""
     if month:
         try:
@@ -34,7 +34,7 @@ def _month_range(month: Optional[str] = None) -> Tuple[date, date]:
     return first, last
 
 
-def _build_narrative(month_label: str, beat_rates: Dict[str, Any]) -> Optional[str]:
+def _build_narrative(month_label: str, beat_rates: dict[str, Any]) -> str | None:
     prompt = (
         f"Write a concise, factual executive summary for the Fortune 500 earnings "
         f"digest for {month_label}. {beat_rates['companies_reporting']} companies "
@@ -46,8 +46,8 @@ def _build_narrative(month_label: str, beat_rates: Dict[str, Any]) -> Optional[s
 
 
 def run_monthly_digest(
-    month: Optional[str] = None,
-    fortune500_path: Optional[Path] = None,
+    month: str | None = None,
+    fortune500_path: Path | None = None,
     include_narrative: bool = False,
 ) -> str:
     """Fetch one month's Fortune 500 earnings and return a Markdown digest."""

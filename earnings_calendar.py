@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import logging
-from typing import Any, Dict, List
+from typing import Any
 
 import requests
 
@@ -13,7 +13,7 @@ except ImportError:
 logger = logging.getLogger(__name__)
 
 
-def fetch_earnings_calendar(from_date: str, to_date: str) -> List[Dict[str, Any]]:
+def fetch_earnings_calendar(from_date: str, to_date: str) -> list[dict[str, Any]]:
     """Fetch all earnings releases between from_date and to_date (YYYY-MM-DD).
 
     Each entry (when Finnhub has data) includes symbol, date, quarter, year,

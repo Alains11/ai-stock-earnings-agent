@@ -16,9 +16,8 @@ import hmac
 import json
 import os
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, UTC
 from pathlib import Path
-from typing import Optional, Union
 
 DEFAULT_TTL_HOURS = 48
 SECRET_ENV_VAR = "DIGEST_SHARE_SECRET"
@@ -33,47 +32,47 @@ def _b64decode(text: str) -> bytes:
 
 
 def _aware(value: datetime) -> datetime:
-    return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
+    return value if value.tzinfo else value.replace(tzinfo=UTC)
 
 
-def get_secret(secret: Optional[str] = None) -> str:
+def get_secret(secret: str | None = None) -> str:
     resolved = secret or os.environ.get(SECRET_ENV_VAR, "")
     if not resolved:
         raise ValueError(f"share secret required: pass secret or set {SECRET_ENV_VAR}")
     return resolved
 
 
-def is_unlocked(unlock_at: Optional[datetime], now: Optional[datetime] = None) -> bool:
+def is_unlocked(unlock_at: datetime | None, now: datetime | None = None) -> bool:
     """True when the scheduled unlock time has arrived (or none was set)."""
     if unlock_at is None:
         return True
-    return _aware(now or datetime.now(timezone.utc)) >= _aware(unlock_at)
+    return _aware(now or datetime.now(UTC)) >= _aware(unlock_at)
 
 
 @dataclass(frozen=True)
 class ShareLink:
     digest: str
-    unlock_at: Optional[datetime]
+    unlock_at: datetime | None
     expires_at: datetime
     token: str
-    url: Optional[str] = None
+    url: str | None = None
 
 
 @dataclass(frozen=True)
 class ShareStatus:
     status: str  # "unlocked" | "locked" | "expired" | "invalid"
-    digest: Optional[str] = None
-    unlock_at: Optional[datetime] = None
-    expires_at: Optional[datetime] = None
+    digest: str | None = None
+    unlock_at: datetime | None = None
+    expires_at: datetime | None = None
 
 
 def create_share_link(
-    digest_path: Union[str, Path],
-    secret: Optional[str] = None,
-    unlock_at: Optional[datetime] = None,
+    digest_path: str | Path,
+    secret: str | None = None,
+    unlock_at: datetime | None = None,
     ttl_hours: float = DEFAULT_TTL_HOURS,
-    now: Optional[datetime] = None,
-    base_url: Optional[str] = None,
+    now: datetime | None = None,
+    base_url: str | None = None,
 ) -> ShareLink:
     """Create a signed token for a digest file name.
 
@@ -85,7 +84,7 @@ def create_share_link(
     name = Path(digest_path).name
     if not name:
         raise ValueError("digest_path must name a file")
-    issued = _aware(now or datetime.now(timezone.utc))
+    issued = _aware(now or datetime.now(UTC))
     unlock = _aware(unlock_at) if unlock_at else None
     expires = max(issued, unlock or issued) + timedelta(hours=ttl_hours)
     payload = {
@@ -103,8 +102,8 @@ def create_share_link(
 
 def verify_share_token(
     token: str,
-    secret: Optional[str] = None,
-    now: Optional[datetime] = None,
+    secret: str | None = None,
+    now: datetime | None = None,
 ) -> ShareStatus:
     """Verify signature, then report locked / unlocked / expired."""
     try:
@@ -124,7 +123,7 @@ def verify_share_token(
         return ShareStatus(status="invalid")
     if Path(digest).name != digest:
         return ShareStatus(status="invalid")
-    current = _aware(now or datetime.now(timezone.utc))
+    current = _aware(now or datetime.now(UTC))
     if current >= expires:
         return ShareStatus("expired", digest, unlock, expires)
     if not is_unlocked(unlock, current):
@@ -134,9 +133,9 @@ def verify_share_token(
 
 def resolve_shared_digest(
     token: str,
-    reports_dir: Union[str, Path],
-    secret: Optional[str] = None,
-    now: Optional[datetime] = None,
+    reports_dir: str | Path,
+    secret: str | None = None,
+    now: datetime | None = None,
 ) -> Path:
     """Return the digest path for a valid, unlocked, unexpired token."""
     status = verify_share_token(token, secret=secret, now=now)
