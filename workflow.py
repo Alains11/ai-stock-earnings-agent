@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, Dict, TypedDict
+from typing import Any, TypedDict
 
 from langgraph.graph import END, StateGraph
 
@@ -13,10 +13,10 @@ class EarningsState(TypedDict, total=False):
     filing_type: str
     period: str
     query: str
-    research_plan: Dict[str, Any]
-    filing_metadata: Dict[str, Any]
-    market_quote: Dict[str, Any]
-    validated_metrics: Dict[str, Any]
+    research_plan: dict[str, Any]
+    filing_metadata: dict[str, Any]
+    market_quote: dict[str, Any]
+    validated_metrics: dict[str, Any]
     audit_log: list
     markdown_report: str
     status: str
@@ -95,7 +95,7 @@ def build_graph():
     return workflow.compile()
 
 
-def run_workflow(payload: Dict[str, Any]) -> str:
+def run_workflow(payload: dict[str, Any]) -> str:
     graph = build_graph()
     result = graph.invoke({
         "ticker": payload.get("ticker", "AAPL"),

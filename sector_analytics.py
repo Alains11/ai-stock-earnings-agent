@@ -1,25 +1,25 @@
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 
-def _pct_surprise(actual: Optional[float], estimate: Optional[float]) -> Optional[float]:
+def _pct_surprise(actual: float | None, estimate: float | None) -> float | None:
     if actual is None or estimate in (None, 0):
         return None
     return ((actual - estimate) / abs(estimate)) * 100.0
 
 
 def build_digest_records(
-    calendar_entries: List[Dict[str, Any]],
-    fortune_lookup: Dict[str, Dict[str, Any]],
-) -> List[Dict[str, Any]]:
+    calendar_entries: list[dict[str, Any]],
+    fortune_lookup: dict[str, dict[str, Any]],
+) -> list[dict[str, Any]]:
     """Join Finnhub earnings calendar entries against the Fortune 500 list.
 
     Only entries whose ticker is present in fortune_lookup are kept. Each
     output record carries the raw actual/estimate figures plus a computed
     surprise percentage for both EPS and revenue.
     """
-    records: List[Dict[str, Any]] = []
+    records: list[dict[str, Any]] = []
     for entry in calendar_entries:
         ticker = str(entry.get("symbol", "")).upper()
         info = fortune_lookup.get(ticker)
@@ -48,11 +48,11 @@ def build_digest_records(
     return records
 
 
-def _has_both(record: Dict[str, Any], key: str) -> bool:
+def _has_both(record: dict[str, Any], key: str) -> bool:
     return record.get(f"{key}_actual") is not None and record.get(f"{key}_estimate") is not None
 
 
-def compute_beat_rates(records: List[Dict[str, Any]]) -> Dict[str, Any]:
+def compute_beat_rates(records: list[dict[str, Any]]) -> dict[str, Any]:
     eps_scored = [r for r in records if _has_both(r, "eps")]
     rev_scored = [r for r in records if _has_both(r, "revenue")]
     eps_beats = [r for r in eps_scored if r["eps_actual"] > r["eps_estimate"]]
@@ -74,21 +74,21 @@ def compute_beat_rates(records: List[Dict[str, Any]]) -> Dict[str, Any]:
     }
 
 
-def top_outperformers(records: List[Dict[str, Any]], key: str = "eps_surprise_pct", n: int = 5) -> List[Dict[str, Any]]:
+def top_outperformers(records: list[dict[str, Any]], key: str = "eps_surprise_pct", n: int = 5) -> list[dict[str, Any]]:
     scored = [r for r in records if r.get(key) is not None]
     return sorted(scored, key=lambda r: r[key], reverse=True)[:n]
 
 
-def notable_misses(records: List[Dict[str, Any]], key: str = "eps_surprise_pct", threshold: float = 0.0) -> List[Dict[str, Any]]:
+def notable_misses(records: list[dict[str, Any]], key: str = "eps_surprise_pct", threshold: float = 0.0) -> list[dict[str, Any]]:
     scored = [r for r in records if r.get(key) is not None]
     return sorted([r for r in scored if r[key] < threshold], key=lambda r: r[key])
 
 
-def sector_breakdown(records: List[Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:
-    sectors: Dict[str, List[Dict[str, Any]]] = {}
+def sector_breakdown(records: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    sectors: dict[str, list[dict[str, Any]]] = {}
     for r in records:
         sectors.setdefault(r["sector"], []).append(r)
-    breakdown: Dict[str, Dict[str, Any]] = {}
+    breakdown: dict[str, dict[str, Any]] = {}
     for sector, items in sectors.items():
         stats = compute_beat_rates(items)
         stats["company_count"] = len(items)

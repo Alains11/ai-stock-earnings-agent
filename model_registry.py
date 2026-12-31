@@ -47,7 +47,7 @@ import json
 import os
 import urllib.request
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 REPO = "ai-stock-earnings-agent"
 PILLAR = "operate"
@@ -85,10 +85,10 @@ _NEGATIVE_STATUSES = {
 }
 
 
-def _status_tier(entry: Dict[str, Any]) -> Tuple[Optional[int], bool]:
+def _status_tier(entry: dict[str, Any]) -> tuple[int | None, bool]:
     """Return (tier or None, saw_any_gate_field) for one registry entry."""
     saw_gate_field = False
-    best: Optional[int] = None
+    best: int | None = None
     for key in _STATUS_KEYS:
         value = entry.get(key)
         if isinstance(value, str) and value.strip():
@@ -128,7 +128,7 @@ def _status_tier(entry: Dict[str, Any]) -> Tuple[Optional[int], bool]:
     return best, saw_gate_field
 
 
-def _entry_model(entry: Any) -> Optional[str]:
+def _entry_model(entry: Any) -> str | None:
     if isinstance(entry, str):
         return entry.strip() or None
     if not isinstance(entry, dict):
@@ -144,7 +144,7 @@ def _entry_model(entry: Any) -> Optional[str]:
     return None
 
 
-def _matches_this_repo(entry: Dict[str, Any]) -> bool:
+def _matches_this_repo(entry: dict[str, Any]) -> bool:
     repo = entry.get("repo")
     if isinstance(repo, str) and repo.strip() and repo.strip() != REPO:
         return False
@@ -154,7 +154,7 @@ def _matches_this_repo(entry: Dict[str, Any]) -> bool:
     return True
 
 
-def _eligible_model(entry: Any, *, bare_record_ok: bool) -> Optional[Tuple[int, str]]:
+def _eligible_model(entry: Any, *, bare_record_ok: bool) -> tuple[int, str] | None:
     """(tier, model) if entry is gate-passed/promoted for this repo, else None."""
     if isinstance(entry, str):
         return (1, entry.strip()) if bare_record_ok and entry.strip() else None
@@ -179,7 +179,7 @@ def _eligible_model(entry: Any, *, bare_record_ok: bool) -> Optional[Tuple[int, 
     return None
 
 
-def _candidates(data: Any) -> List[Tuple[int, str]]:
+def _candidates(data: Any) -> list[tuple[int, str]]:
     """All eligible (tier, model) candidates in registry order."""
     if isinstance(data, list):
         found = [_eligible_model(item, bare_record_ok=False) for item in data]
@@ -214,11 +214,11 @@ def _fetch_registry(url: str, timeout: float) -> Any:
 
 
 def select_model_info(
-    default: Optional[str] = None,
-    registry_url: Optional[str] = None,
-    registry_file: Optional[str] = None,
+    default: str | None = None,
+    registry_url: str | None = None,
+    registry_file: str | None = None,
     timeout: float = 5.0,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Pick a model from the registry, falling back to ``default``.
 
     Returns ``{"model": str, "source": "registry"|"default",
@@ -229,7 +229,7 @@ def select_model_info(
     file = (
         registry_file if registry_file is not None else os.environ.get(REGISTRY_FILE_ENV_VAR)
     )
-    source_ref: Optional[str] = None
+    source_ref: str | None = None
     try:
         if file:
             source_ref = str(file)
@@ -249,9 +249,9 @@ def select_model_info(
 
 
 def select_model(
-    default: Optional[str] = None,
-    registry_url: Optional[str] = None,
-    registry_file: Optional[str] = None,
+    default: str | None = None,
+    registry_url: str | None = None,
+    registry_file: str | None = None,
     timeout: float = 5.0,
 ) -> str:
     """Registry-selected model name, or ``default`` when unavailable/ineligible."""

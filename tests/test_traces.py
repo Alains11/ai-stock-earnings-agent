@@ -2,7 +2,7 @@
 
 import json
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, UTC
 from pathlib import Path
 
 import pytest
@@ -39,7 +39,7 @@ def test_make_trace_explicit_values_and_timestamp_normalization():
         severity="warning",
         payload={"passed": True},
         trace_id="abc123",
-        timestamp=datetime(2026, 12, 31, 4, 0, tzinfo=timezone.utc),
+        timestamp=datetime(2026, 12, 31, 4, 0, tzinfo=UTC),
     )
     assert trace["trace_id"] == "abc123"
     assert trace["timestamp"] == "2026-12-31T04:00:00Z"

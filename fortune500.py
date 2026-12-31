@@ -2,12 +2,12 @@ from __future__ import annotations
 
 import csv
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 DEFAULT_PATH = Path(__file__).resolve().parent / "data" / "fortune500.csv"
 
 
-def load_fortune500(path: Optional[Path] = None) -> List[Dict[str, Any]]:
+def load_fortune500(path: Path | None = None) -> list[dict[str, Any]]:
     """Load the Fortune 500 ticker/company/sector list from data/fortune500.csv.
 
     NOTE: This repo ships only a small starter sample. Replace
@@ -34,6 +34,6 @@ def load_fortune500(path: Optional[Path] = None) -> List[Dict[str, Any]]:
         ]
 
 
-def fortune500_lookup(path: Optional[Path] = None) -> Dict[str, Dict[str, Any]]:
+def fortune500_lookup(path: Path | None = None) -> dict[str, dict[str, Any]]:
     """Same data as load_fortune500, keyed by ticker for O(1) lookups."""
     return {row["ticker"]: row for row in load_fortune500(path)}

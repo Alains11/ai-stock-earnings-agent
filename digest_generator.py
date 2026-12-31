@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 try:
     from .sector_analytics import notable_misses, top_outperformers
@@ -8,26 +8,26 @@ except ImportError:
     from sector_analytics import notable_misses, top_outperformers
 
 
-def _fmt_pct(value: Optional[float]) -> str:
+def _fmt_pct(value: float | None) -> str:
     return "N/A" if value is None else f"{value:+.2f}%"
 
 
-def _fmt_num(value: Optional[float]) -> str:
+def _fmt_num(value: float | None) -> str:
     return "N/A" if value is None else f"{value:,.2f}"
 
 
-def _fmt_money(value: Optional[float]) -> str:
+def _fmt_money(value: float | None) -> str:
     return "N/A" if value is None else f"${value:,.0f}"
 
 
 def build_markdown_digest(
     month_label: str,
-    records: List[Dict[str, Any]],
-    beat_rates: Dict[str, Any],
-    sector_data: Dict[str, Dict[str, Any]],
-    narrative: Optional[str] = None,
+    records: list[dict[str, Any]],
+    beat_rates: dict[str, Any],
+    sector_data: dict[str, dict[str, Any]],
+    narrative: str | None = None,
 ) -> str:
-    lines: List[str] = []
+    lines: list[str] = []
     lines.append(f"# Fortune 500 Earnings Digest — {month_label}")
     lines.append("")
     lines.append("### Data Integrity Notice")
