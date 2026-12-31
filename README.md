@@ -42,3 +42,18 @@ pip install pytest
 python -m pytest tests/ -q
 pre-commit install  # optional: run hooks on commit
 ```
+
+## Share links and scheduled unlock
+
+Mint an anyone-with-the-link share token for a generated digest. It unlocks
+at the scheduled time and expires 48 hours after unlock (configurable):
+
+```sh
+export DIGEST_SHARE_SECRET=<your-secret>
+python app.py --output reports/2026-12.md --share-link \
+  --unlock-at 2027-01-01T12:00:00Z --base-url https://example.com
+python app.py --output unused --verify-share-token <token> --reports-dir reports
+```
+
+Tokens are HMAC-SHA256 signed (stdlib only, see `share_links.py`); locked or
+expired links are rejected, and only the digest file name is carried.
